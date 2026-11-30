@@ -1,0 +1,243 @@
+import pygame
+import sys
+import random
+
+# --- INICIALIZAÇÃO ---
+pygame.init()
+WIDTH, HEIGHT = 800, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Aventura do Aprender")
+clock = pygame.time.Clock()
+
+# --- CORES ---
+WHITE = (255, 255, 255)
+BLUE = (100, 149, 237)
+GREEN = (60, 179, 113)
+RED = (255, 99, 71)
+YELLOW = (255, 215, 0)
+BLACK = (0, 0, 0)
+GRAY = (200, 200, 200)
+
+# --- FONTES ---
+font_med = pygame.font.SysFont("Arial", 40)
+font_big = pygame.font.SysFont("Arial", 80)
+font_huge = pygame.font.SysFont("Arial", 120)
+
+# --- VARIÁVEIS GLOBAIS ---
+game_state = 'MENU' # Estados: MENU, ALFABETO, MATEMATICA, ARTE
+
+# Variáveis do Alfabeto
+current_letter = 'A'
+feedback_color = None # Para piscar a tela
+feedback_timer = 0
+
+# Variáveis da Matemática
+math_problem = {"count": 0, "options": []}
+
+# Variáveis da Arte
+drawing_surface = pygame.Surface((WIDTH, HEIGHT))
+drawing_surface.fill(WHITE)
+
+# --- FUNÇÕES AUXILIARES ---
+
+def draw_text_center(text, font, color, surface, y_offset=0):
+    textobj = font.render(text, True, color)
+    textrect = textobj.get_rect(center=(WIDTH//2, HEIGHT//2 + y_offset))
+    surface.blit(textobj, textrect)
+    return textrect
+
+def generate_math_problem():
+    # Gera um problema: contar de 1 a 5
+    count = random.randint(1, 5)
+    # Cria 3 opções, uma correta e duas erradas
+    options = [count]
+    while len(options) < 3:
+        n = random.randint(1, 5)
+        if n not in options:
+            options.append(n)
+    random.shuffle(options)
+    return {"count": count, "options": options}
+
+# Gera o primeiro problema
+math_problem = generate_math_problem()
+
+# --- DESENHO DAS TELAS ---
+
+def draw_menu():
+    screen.fill(WHITE)
+    draw_text_center("ESCOLA DIVERTIDA", font_big, BLUE, screen, -150)
+    
+    # Botões
+    btn_abc = pygame.Rect(100, 300, 180, 100)
+    btn_math = pygame.Rect(310, 300, 180, 100)
+    btn_art = pygame.Rect(520, 300, 180, 100)
+    
+    pygame.draw.rect(screen, RED, btn_abc, border_radius=15)
+    pygame.draw.rect(screen, GREEN, btn_math, border_radius=15)
+    pygame.draw.rect(screen, YELLOW, btn_art, border_radius=15)
+    
+    screen.blit(font_med.render("ABC", True, WHITE), (150, 330))
+    screen.blit(font_med.render("123", True, WHITE), (360, 330))
+    screen.blit(font_med.render("ARTE", True, BLACK), (560, 330))
+    
+    return btn_abc, btn_math, btn_art
+
+def draw_alphabet():
+    global feedback_color, feedback_timer
+    
+    # Feedback visual (piscar tela)
+    if feedback_timer > 0:
+        screen.fill(feedback_color)
+        feedback_timer -= 1
+    else:
+        screen.fill(BLUE)
+        
+    draw_text_center(f"Digite: {current_letter}", font_med, WHITE, screen, -200)
+    draw_text_center(current_letter, font_huge, WHITE, screen, 0)
+    draw_text_center("Pressione a tecla certa!", font_med, GRAY, screen, 200)
+    
+    # Botão voltar
+    btn_back = pygame.Rect(10, 10, 100, 50)
+    pygame.draw.rect(screen, WHITE, btn_back, border_radius=10)
+    screen.blit(font_med.render("Voltar", True, BLUE), (15, 15))
+    return btn_back
+
+def draw_math():
+    global feedback_color, feedback_timer
+    
+    if feedback_timer > 0:
+        screen.fill(feedback_color)
+        feedback_timer -= 1
+    else:
+        screen.fill(GREEN)
+        
+    draw_text_center("Quantas Bolinhas?", font_med, WHITE, screen, -250)
+    
+    # Desenhar as bolinhas
+    qtd = math_problem["count"]
+    start_x = WIDTH//2 - ((qtd * 60) // 2)
+    for i in range(qtd):
+        pygame.draw.circle(screen, YELLOW, (start_x + (i * 60) + 30, HEIGHT//2), 25)
+
+    # Desenhar botões de resposta
+    options = math_problem["options"]
+    buttons = []
+    for i, opt in enumerate(options):
+        btn = pygame.Rect(200 + (i * 150), 450, 100, 80)
+        pygame.draw.rect(screen, WHITE, btn, border_radius=10)
+        text = font_big.render(str(opt), True, BLACK)
+        screen.blit(text, (btn.x + 30, btn.y + 10))
+        buttons.append((btn, opt)) # Guarda o retangulo e o valor
+        
+    # Botão voltar
+    btn_back = pygame.Rect(10, 10, 100, 50)
+    pygame.draw.rect(screen, WHITE, btn_back, border_radius=10)
+    screen.blit(font_med.render("Voltar", True, GREEN), (15, 15))
+    
+    return btn_back, buttons
+
+def draw_art():
+    screen.blit(drawing_surface, (0, 0))
+    
+    # Interface
+    pygame.draw.rect(screen, GRAY, (0, 0, WIDTH, 60))
+    draw_text_center("Modo Pintura", font_med, BLACK, screen, -270)
+    
+    btn_back = pygame.Rect(10, 10, 100, 40)
+    btn_clear = pygame.Rect(680, 10, 100, 40)
+    
+    pygame.draw.rect(screen, RED, btn_back, border_radius=10)
+    pygame.draw.rect(screen, BLUE, btn_clear, border_radius=10)
+    
+    screen.blit(font_med.render("Sair", True, WHITE), (25, 15))
+    screen.blit(font_med.render("Limpar", True, WHITE), (685, 15))
+    
+    return btn_back, btn_clear
+
+# --- LOOP PRINCIPAL ---
+
+running = True
+while running:
+    # 1. Desenhar a tela baseada no estado atual e capturar as zonas de clique (hitboxes)
+    if game_state == 'MENU':
+        btn_abc, btn_math, btn_art = draw_menu()
+    elif game_state == 'ALFABETO':
+        btn_back_abc = draw_alphabet()
+    elif game_state == 'MATEMATICA':
+        btn_back_math, math_buttons = draw_math()
+    elif game_state == 'ARTE':
+        btn_back_art, btn_clear_art = draw_art()
+
+    # 2. Gestão de Eventos
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+        # --- EVENTOS GERAIS (Clique do Mouse) ---
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            mx, my = pygame.mouse.get_pos()
+            
+            if game_state == 'MENU':
+                if btn_abc.collidepoint((mx, my)):
+                    game_state = 'ALFABETO'
+                    current_letter =  chr(random.randint(65, 90)) # Letra aleatoria A-Z
+                if btn_math.collidepoint((mx, my)):
+                    game_state = 'MATEMATICA'
+                    math_problem = generate_math_problem()
+                if btn_art.collidepoint((mx, my)):
+                    game_state = 'ARTE'
+                    drawing_surface.fill(WHITE)
+
+            elif game_state == 'ALFABETO':
+                if btn_back_abc.collidepoint((mx, my)):
+                    game_state = 'MENU'
+
+            elif game_state == 'MATEMATICA':
+                if btn_back_math.collidepoint((mx, my)):
+                    game_state = 'MENU'
+                # Checar se clicou na resposta certa
+                for btn, val in math_buttons:
+                    if btn.collidepoint((mx, my)):
+                        if val == math_problem["count"]:
+                            # ACERTOU
+                            feedback_color = GREEN
+                            feedback_timer = 15 # Pisca verde por 15 quadros
+                            math_problem = generate_math_problem() # Novo problema
+                        else:
+                            # ERROU
+                            feedback_color = RED
+                            feedback_timer = 15
+
+            elif game_state == 'ARTE':
+                if btn_back_art.collidepoint((mx, my)):
+                    game_state = 'MENU'
+                if btn_clear_art.collidepoint((mx, my)):
+                    drawing_surface.fill(WHITE)
+
+        # --- EVENTOS DE TECLADO (Apenas para Alfabeto) ---
+        if event.type == pygame.KEYDOWN:
+            if game_state == 'ALFABETO':
+                # Pega o nome da tecla pressionada e converte para maiuscula
+                key_name = pygame.key.name(event.key).upper()
+                if key_name == current_letter:
+                    feedback_color = GREEN
+                    feedback_timer = 15
+                    current_letter = chr(random.randint(65, 90))
+                else:
+                    feedback_color = RED
+                    feedback_timer = 15
+
+    # 3. Lógica Contínua (Desenho na Arte)
+    if game_state == 'ARTE':
+        if pygame.mouse.get_pressed()[0]: # Se botão esquerdo segurado
+            mx, my = pygame.mouse.get_pos()
+            # Só desenha se o mouse estiver abaixo da barra de menu
+            if my > 60:
+                pygame.draw.circle(drawing_surface, BLUE, (mx, my), 10)
+
+    # 4. Atualizar Tela
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
+sys.exit()

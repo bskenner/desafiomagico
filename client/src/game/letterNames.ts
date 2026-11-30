@@ -1,0 +1,43 @@
+// Nome falado de cada letra/número em português, para crianças que ainda não
+// leem. Mostrado em letra pequena abaixo do caractere grande.
+export const LETTER_NAMES: Record<string, string> = {
+  A: "á",
+  B: "bê",
+  C: "cê",
+  D: "dê",
+  E: "é",
+  F: "éfe",
+  G: "gê",
+  H: "agá",
+  I: "i",
+  J: "jota",
+  K: "cá",
+  L: "éle",
+  M: "éme",
+  N: "éne",
+  O: "ó",
+  P: "pê",
+  Q: "quê",
+  R: "érre",
+  S: "ésse",
+  T: "tê",
+  U: "u",
+  V: "vê",
+  W: "dáblio",
+  X: "xis",
+  Y: "ípsilon",
+  Z: "zê",
+  "0": "zero",
+  "1": "um",
+  "2": "dois",
+  "3": "três",
+  "4": "quatro",
+  "5": "cinco",
+  "6": "seis",
+  "7": "sete",
+  "8": "oito",
+  "9": "nove",
+};
+
+export const getCharName = (char: string): string =>
+  LETTER_NAMES[char.toUpperCase()] || char;

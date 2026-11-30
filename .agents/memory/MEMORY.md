@@ -1,0 +1,7 @@
+- [framer-motion onAnimationComplete](framer-motion-animationcomplete.md) — only fires on elements that actually have animation props; a fallback timeout masks the bug.
+- [Magos Animais battle design](magos-animais-battle-design.md) — basic spell is free by design (anti-softlock), mana regens during battle, items[] is deduped.
+- [Magos Animais stores & typed-char source of truth](magos-animais-stores-and-input.md) — use standard zustand persist (not the broken customPersist); typed chars live only in SpellSequence, drive achievements/mastery from there not spell.name.
+- [Magos Animais keyboard-only play](magos-animais-keyboard-input.md) — global/screen hotkeys collide with typed letters/digits; guard M-mute (typing flag + input focus), use arrows/Esc not numbers for nav.
+- [Magos Animais cloud save](magos-animais-cloud-save.md) — no-login "magic code" snapshots localStorage to Postgres; restore the persist envelope verbatim + full reload; client/server SAVE_KEYS must match; async routes self-handle errors (index.ts middleware rethrows).
+- [Suporte a toque/mobile](magos-animais-mobile-touch.md) — detecção de iPad via maxTouchPoints, ?touch=1 p/ teste, mapa via transform scale, D-pad com onPointerDown, sem autofocus em toque.
+- [Música e mute/unmute](magos-animais-audio.md) — só uma trilha por vez; cada tela retoma a própria música no unmute, com guarda de battleState nas outras assinaturas.
