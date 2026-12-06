@@ -1,7 +1,7 @@
 // SVG backgrounds for different locations
 export const locationBackgrounds: Record<string, string> = {
   // Existing forest background
-  forest: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  forest: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
     <!-- Céu com gradiente -->
     <defs>
       <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -175,7 +175,7 @@ export const locationBackgrounds: Record<string, string> = {
   </svg>`,
 
   // Castle background
-  castle: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  castle: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
     <!-- Céu com gradiente -->
     <defs>
       <linearGradient id="castleSkyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -438,7 +438,7 @@ export const locationBackgrounds: Record<string, string> = {
   </svg>`,
 
   // City background
-  city: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  city: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
     <!-- Sky -->
     <rect width="800" height="600" fill="#b5d6e0"/>
     <circle cx="100" cy="100" r="50" fill="#fffd82" />
@@ -529,7 +529,7 @@ export const locationBackgrounds: Record<string, string> = {
   </svg>`,
 
   // Mountain background
-  mountain: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  mountain: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
     <!-- Sky -->
     <rect width="800" height="600" fill="#88c9e0"/>
     <circle cx="100" cy="100" r="50" fill="#fffd82" />
@@ -564,7 +564,7 @@ export const locationBackgrounds: Record<string, string> = {
   </svg>`,
 
   // Dungeon background
-  dungeon: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  dungeon: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
     <!-- Dark background -->
     <rect width="800" height="600" fill="#263238"/>
     

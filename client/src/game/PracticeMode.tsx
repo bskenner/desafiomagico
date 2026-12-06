@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import SpellSequence from './SpellSequence';
 import {
   useLearningProgress,
+  ALL_LETTERS,
+  ALL_DIGITS,
+  MASTERY_THRESHOLD,
   TOTAL_LETTERS,
   TOTAL_DIGITS,
 } from '@/lib/stores/useLearningProgress';
@@ -31,9 +34,18 @@ const PracticeMode: React.FC<PracticeModeProps> = ({ onClose }) => {
   // Recalcula a cada render (o store notifica mudanças via hook)
   const masteredLetters = useLearningProgress((s) => s.getMasteredCount('letters'));
   const masteredNumbers = useLearningProgress((s) => s.getMasteredCount('numbers'));
+  const letterStats = useLearningProgress((s) => s.letterStats);
   const { letterCase, toggleLetterCase } = useSettings();
 
   const letterPct = Math.round((masteredLetters / TOTAL_LETTERS) * 100);
+  const practicingLetters = ALL_LETTERS.filter((char) => {
+    const correct = letterStats[char]?.correct ?? 0;
+    return correct > 0 && correct < MASTERY_THRESHOLD;
+  }).length;
+  const practicingNumbers = ALL_DIGITS.filter((char) => {
+    const correct = letterStats[char]?.correct ?? 0;
+    return correct > 0 && correct < MASTERY_THRESHOLD;
+  }).length;
 
   const handleComplete = (success: boolean, perfect: boolean) => {
     if (success) {
@@ -199,6 +211,22 @@ const PracticeMode: React.FC<PracticeModeProps> = ({ onClose }) => {
               }}
             >
               {masteredNumbers} de {TOTAL_DIGITS} números • ⭐ {stars} estrelas
+            </div>
+            <div
+              style={{
+                marginTop: '8px',
+                padding: '8px',
+                borderRadius: '4px',
+                background: '#fff8dc',
+                border: '2px solid #f0b429',
+                color: '#5b3b00',
+                textAlign: 'center',
+                fontSize: '12px',
+                lineHeight: 1.6,
+              }}
+              aria-live="polite"
+            >
+              ⭐ Praticando: {practicingLetters} letras · 🔢 {practicingNumbers} números
             </div>
           </div>
 

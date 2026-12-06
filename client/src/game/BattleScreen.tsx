@@ -681,12 +681,6 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
         e.preventDefault();
       }
       
-      // Tecla C para beber uma poção de cura (se o jogador tiver)
-      else if (e.key === 'c' || e.key === 'C') {
-        drinkHealthPotion();
-        e.preventDefault();
-      }
-      
       // Tecla Escape para fugir (exceto contra chefes)
       else if (e.key === 'Escape' && !enemy.isBoss && !showSpellSequence) {
         onBattleEnd(false);

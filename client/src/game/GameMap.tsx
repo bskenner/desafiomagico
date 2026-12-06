@@ -724,7 +724,7 @@ const GameMap: React.FC<GameMapProps> = ({
       {/* Background image from location */}
       {locationBackground && (
         <div 
-          className="absolute inset-0 z-0" 
+          className="location-background absolute inset-0 z-0"
           dangerouslySetInnerHTML={{ __html: locationBackground }}
         />
       )}
@@ -733,7 +733,7 @@ const GameMap: React.FC<GameMapProps> = ({
           com transform: scale para caber em telas pequenas */}
       <div
         ref={containerRef}
-        className="absolute inset-x-0 top-[112px] bottom-[150px] z-10 flex items-center justify-center overflow-hidden sm:top-[68px] sm:bottom-[92px]"
+        className="map-play-area absolute inset-x-0 z-10 flex items-center justify-center overflow-hidden"
       >
       <div
         className="relative"

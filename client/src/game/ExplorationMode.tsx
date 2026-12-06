@@ -320,6 +320,7 @@ const ExplorationMode: React.FC = () => {
       !showPotionLab;
     if (!overlaysAvailable) return;
     const onKey = (e: KeyboardEvent) => {
+      if (battleState !== 'exploring') return;
       if (e.key === 'l' || e.key === 'L') {
         handleToggleMarketplace();
         e.preventDefault();

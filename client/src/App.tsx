@@ -60,7 +60,7 @@ const controls = [
 
 // Main App component
 function App() {
-  const { phase, battleState } = useGame();
+  const { phase } = useGame();
   const { isTouchDevice } = useIsMobile();
   const [isLoading, setIsLoading] = useState(true);
   const { initializeAudio, unlockAudio } = useAudio();
@@ -181,7 +181,7 @@ function App() {
               </div>
             </div>
           )}
-          {phase === "playing" && (
+          {(phase === "playing" || phase === "ended") && (
             <button
               type="button"
               onClick={() => useAudio.getState().toggleMute()}
@@ -191,8 +191,7 @@ function App() {
               className="fixed z-40 flex h-11 w-11 items-center justify-center rounded-lg border-4 border-gray-700 bg-white text-2xl shadow-[3px_3px_0_rgba(0,0,0,0.5)]"
               style={{
                 top: "max(12px, env(safe-area-inset-top))",
-                left: battleState === "battling" ? "12px" : undefined,
-                right: battleState === "battling" ? undefined : "12px",
+                right: "12px",
               }}
             >
               <span aria-hidden="true">{isMuted ? "🔇" : "🔊"}</span>
