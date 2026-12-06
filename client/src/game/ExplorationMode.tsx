@@ -55,6 +55,8 @@ const ExplorationMode: React.FC = () => {
   const [showMarketplace, setShowMarketplace] = useState(false);
   const [showPractice, setShowPractice] = useState(false);
   const [showPotionLab, setShowPotionLab] = useState(false);
+  const [encounterProtectionUntil, setEncounterProtectionUntil] = useState(0);
+  const [requireMoveBeforeEncounter, setRequireMoveBeforeEncounter] = useState(false);
   
   // Estados para a transição entre mapas
   const [showTransition, setShowTransition] = useState(false);
@@ -73,7 +75,7 @@ const ExplorationMode: React.FC = () => {
         }
         
         toast.success('Portal Mágico Aberto!', {
-          description: 'Um portal mágico se abriu para o próximo reino. Prepare-se para viajar!'
+          description: 'Entre no portal para conhecer o próximo reino!'
         });
       }
     }
@@ -123,6 +125,9 @@ const ExplorationMode: React.FC = () => {
   
   // Handle battle start
   const handleBattleStart = (enemy: Enemy) => {
+    setShowMarketplace(false);
+    setShowPotionLab(false);
+    setShowPractice(false);
     // Verificar se o inimigo é um chefe
     if (currentLocation && currentLocation.hasBossFight && 
         currentLocation.bossType === enemy.type) {
@@ -139,13 +144,13 @@ const ExplorationMode: React.FC = () => {
       setCurrentEnemy(bossEnemy);
       
       toast.warning(`Batalha contra chefe iniciada!`, {
-        description: `${bossEnemy.name} é o guardião deste reino. Derrote-o para avançar!`,
+        description: `Derrote ${bossEnemy.name} para avançar!`,
       });
     } else {
       setCurrentEnemy({ ...enemy, difficulty: currentLocation?.difficulty });
       
       toast.info(`Batalha iniciada com ${enemy.name}!`, {
-        description: "Use sequências de teclas para lançar feitiços!",
+        description: "Digite as letras para lançar magia!",
       });
     }
     
@@ -154,9 +159,11 @@ const ExplorationMode: React.FC = () => {
   
   // Handle battle end
   const handleBattleEnd = (won: boolean) => {
+    setEncounterProtectionUntil(Date.now() + 4000);
+    setRequireMoveBeforeEncounter(true);
     if (won) {
       toast.success("Vitória!", {
-        description: "Você derrotou o adversário e ganhou moedas!",
+        description: "Você ganhou moedas!",
       });
     } else {
       // Vale tanto para fugir quanto para ser derrotado — mensagem neutra e
@@ -239,6 +246,7 @@ const ExplorationMode: React.FC = () => {
   
   // Toggle marketplace
   const handleToggleMarketplace = () => {
+    if (battleState !== 'exploring') return;
     setShowMarketplace(!showMarketplace);
   };
 
@@ -249,6 +257,7 @@ const ExplorationMode: React.FC = () => {
 
   // Toggle Laboratório de Poções (aprender misturas de cores)
   const handleTogglePotionLab = () => {
+    if (battleState !== 'exploring') return;
     setShowPotionLab((prev) => !prev);
   };
   
@@ -323,6 +332,12 @@ const ExplorationMode: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [currentView, battleState, showMarketplace, showPractice, showPotionLab]);
 
+  useEffect(() => {
+    if (battleState === 'exploring') return;
+    setShowMarketplace(false);
+    setShowPotionLab(false);
+  }, [battleState]);
+
   return (
     <div className="relative w-full h-full">
       {/* Componente de transição - sempre presente mas só visível quando showTransition=true */}
@@ -344,7 +359,7 @@ const ExplorationMode: React.FC = () => {
           }}
         >
           {/* Visual header bar with shop button as big icon */}
-          <div className="flex justify-end items-center gap-2 mb-4 max-w-5xl mx-auto">
+          <div className="flex flex-wrap justify-end items-center gap-2 mb-4 max-w-5xl mx-auto pr-12">
             <button
               onClick={handleTogglePractice}
               aria-label="Treinar Letras"
@@ -371,7 +386,7 @@ const ExplorationMode: React.FC = () => {
                 style={{
                   color: 'white',
                   fontFamily: "'Press Start 2P', cursive",
-                  fontSize: '9px',
+                  fontSize: '12px',
                   textShadow: '2px 2px 0 rgba(0,0,0,0.6)',
                 }}
               >
@@ -402,11 +417,11 @@ const ExplorationMode: React.FC = () => {
                 style={{
                   color: 'white',
                   fontFamily: "'Press Start 2P', cursive",
-                  fontSize: '9px',
+                  fontSize: '12px',
                   textShadow: '2px 2px 0 rgba(0,0,0,0.6)',
                 }}
               >
-                Poções
+                🧪 Poções
               </span>
               {!isTouchDevice && (
                 <span
@@ -489,10 +504,13 @@ const ExplorationMode: React.FC = () => {
             showPortal={currentPortalLocation === currentLocation.id && !!getLocationById(currentLocation.id)?.nextScenarioId}
             onPortalClick={() => setCurrentView('portal')}
             keyboardEnabled={!showMarketplace && !showPractice && !showPotionLab}
+            encounterProtectionUntil={encounterProtectionUntil}
+            requireMoveBeforeEncounter={requireMoveBeforeEncounter}
+            onPostBattleMove={() => setRequireMoveBeforeEncounter(false)}
           />
           
           {/* Heads-up display — retro pixel style */}
-          <div className="absolute left-2 right-2 flex flex-wrap justify-between items-center gap-2" style={{ fontFamily: "'Press Start 2P', cursive", top: 'max(8px, env(safe-area-inset-top))' }}>
+          <div className="absolute left-2 right-14 z-30 flex flex-wrap justify-between items-center gap-2" style={{ fontFamily: "'Press Start 2P', cursive", top: 'max(8px, env(safe-area-inset-top))' }}>
             <button
               onClick={handleReturnToLocations}
               aria-label="Voltar"
@@ -509,7 +527,7 @@ const ExplorationMode: React.FC = () => {
                 imageRendering: 'pixelated',
               }}
             >
-              ◀ Mapa
+              ◀ 🗺️ Mapa
             </button>
             
             <div
@@ -520,7 +538,7 @@ const ExplorationMode: React.FC = () => {
                 borderRadius: '8px',
                 padding: '6px 12px',
                 fontFamily: "'Press Start 2P', cursive",
-                fontSize: '10px',
+                fontSize: '12px',
                 boxShadow: '3px 3px 0 rgba(0,0,0,0.5)',
                 imageRendering: 'pixelated',
               }}
@@ -538,7 +556,7 @@ const ExplorationMode: React.FC = () => {
                 borderRadius: '8px',
                 padding: '6px 10px',
                 fontFamily: "'Press Start 2P', cursive",
-                fontSize: '11px',
+                fontSize: '12px',
                 cursor: 'pointer',
                 boxShadow: '3px 3px 0 rgba(0,0,0,0.5)',
                 imageRendering: 'pixelated',
@@ -569,7 +587,7 @@ const ExplorationMode: React.FC = () => {
                 borderRadius: '8px',
                 padding: '6px 10px',
                 fontFamily: "'Press Start 2P', cursive",
-                fontSize: '11px',
+                fontSize: '12px',
                 cursor: 'pointer',
                 boxShadow: '3px 3px 0 rgba(0,0,0,0.5)',
                 imageRendering: 'pixelated',
@@ -587,7 +605,7 @@ const ExplorationMode: React.FC = () => {
                 <rect x="7" y="4" width="2" height="2" fill="#c3fae8" />
                 <rect x="11" y="3" width="2" height="2" fill="#ffd43b" />
               </svg>
-              <span>Poções</span>
+              <span>🧪 Poções</span>
               {!isTouchDevice && <span style={{ fontSize: '9px', opacity: 0.8 }}>(C)</span>}
             </button>
           </div>
@@ -679,7 +697,7 @@ const ExplorationMode: React.FC = () => {
       )}
       
       {/* Marketplace overlay */}
-      {showMarketplace && (
+      {showMarketplace && battleState === 'exploring' && (
         <Marketplace onClose={handleToggleMarketplace} />
       )}
 
@@ -689,7 +707,7 @@ const ExplorationMode: React.FC = () => {
       )}
 
       {/* Laboratório de Poções — aprender as misturas de cores */}
-      {showPotionLab && (
+      {showPotionLab && battleState === 'exploring' && (
         <PotionLab onClose={handleTogglePotionLab} />
       )}
     </div>

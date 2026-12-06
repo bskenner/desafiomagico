@@ -19,6 +19,7 @@ interface EnemyProps {
   reactionKey?: number;
   /** Which reaction to play when reactionKey changes. */
   reaction?: EnemyReaction;
+  showName?: boolean;
 }
 
 // All available sprite ids in /public/sprites/{id}_sprite.png — used directly
@@ -61,6 +62,7 @@ const Enemy: React.FC<EnemyProps> = ({
   isDamaged = false,
   reactionKey = 0,
   reaction = "idle",
+  showName = true,
 }) => {
   const spriteSize = size === "small" ? 51 : 102;
   const resolvedId = SPRITE_IDS.has(type)
@@ -107,20 +109,22 @@ const Enemy: React.FC<EnemyProps> = ({
           fallbackSvg={fallbackAnimal.svg}
         />
       </div>
-      <div
-        style={{
-          fontSize: "9px",
-          marginTop: "6px",
-          padding: "3px 8px",
-          background: "white",
-          color: "black",
-          border: "3px solid #6b7280",
-          borderRadius: "4px",
-          boxShadow: "2px 2px 0 rgba(0,0,0,0.5)",
-        }}
-      >
-        {name}
-      </div>
+      {showName && (
+        <div
+          style={{
+            fontSize: "9px",
+            marginTop: "6px",
+            padding: "3px 8px",
+            background: "white",
+            color: "black",
+            border: "3px solid #6b7280",
+            borderRadius: "4px",
+            boxShadow: "2px 2px 0 rgba(0,0,0,0.5)",
+          }}
+        >
+          {name}
+        </div>
+      )}
     </div>
   );
 };

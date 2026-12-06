@@ -44,6 +44,9 @@ interface GameMapProps {
   // está aberto — senão as setas moviam o jogador escondido atrás do overlay
   // e podiam até começar uma batalha invisível.
   keyboardEnabled?: boolean;
+  encounterProtectionUntil?: number;
+  requireMoveBeforeEncounter?: boolean;
+  onPostBattleMove?: () => void;
 }
 
 const TILE_SIZE = 60;
@@ -68,7 +71,33 @@ const animalNames = {
   bear: ['Urso Pardo', 'Garras Mágicas', 'Feiticeiro Peludo', 'Grande Guardião'],
   snake: ['Serpente Sibilante', 'Escamas Deslizantes', 'Língua Encantada', 'Veneno Mágico'],
   spider: ['Aranha Tecedora', 'Oito Patas', 'Tecelã Mágica', 'Feiticeira da Teia'],
-  bat: ['Morcego Noturno', 'Asas da Noite', 'Guardião das Sombras', 'Ecolocalização Mágica']
+  bat: ['Morcego Noturno', 'Asas da Noite', 'Guardião das Sombras', 'Ecolocalização Mágica'],
+  book: ['Livro Falante', 'Livro Encantado', 'Livro Sábio', 'Livro Mágico'],
+  gem: ['Gema Brilhante', 'Cristal Mágico', 'Pedra de Luz', 'Joia Encantada'],
+  ghost: ['Fantasma Amigo', 'Fantasma Brincalhão', 'Sombra Mágica', 'Espírito da Noite'],
+  golem: ['Golem de Pedra', 'Golem Guardião', 'Pedra Mágica', 'Gigante de Pedra'],
+};
+
+const animalLabels: Record<string, string> = {
+  toad: 'Sapo',
+  owl: 'Coruja',
+  rabbit: 'Coelho',
+  fox: 'Raposa',
+  cat: 'Gato',
+  dog: 'Cão',
+  rat: 'Rato',
+  peacock: 'Pavão',
+  lizard: 'Lagarto',
+  dragon: 'Dragão',
+  eagle: 'Águia',
+  bear: 'Urso',
+  snake: 'Cobra',
+  spider: 'Aranha',
+  bat: 'Morcego',
+  book: 'Livro',
+  gem: 'Gema',
+  ghost: 'Fantasma',
+  golem: 'Golem',
 };
 
 const GameMap: React.FC<GameMapProps> = ({ 
@@ -81,7 +110,10 @@ const GameMap: React.FC<GameMapProps> = ({
   difficulty = 1,
   showPortal = false,
   onPortalClick,
-  keyboardEnabled = true
+  keyboardEnabled = true,
+  encounterProtectionUntil = 0,
+  requireMoveBeforeEncounter = false,
+  onPostBattleMove,
 }) => {
   const { character } = useCharacter();
   const { mana } = useGameResources();
@@ -95,8 +127,10 @@ const GameMap: React.FC<GameMapProps> = ({
     const el = containerRef.current;
     if (!el) return;
     const update = () => {
-      const available = el.clientWidth - 32; // desconta o p-4 (16px de cada lado)
-      setMapScale(Math.min(1, Math.max(0.1, available / GRID_PX)));
+      const availableWidth = el.clientWidth - 16;
+      const availableHeight = el.clientHeight - 16;
+      const scale = Math.min(1, availableWidth / GRID_PX, availableHeight / GRID_PX);
+      setMapScale(Math.max(0.1, scale));
     };
     update();
     const ro = new ResizeObserver(update);
@@ -130,6 +164,12 @@ const GameMap: React.FC<GameMapProps> = ({
   }, [onBattleStart]);
   // Garante que só UMA batalha começa de cada vez.
   const battleStartedRef = useRef(false);
+  // Depois de uma batalha, o mapa exige um movimento do jogador e respeita o
+  // escudo temporário antes de permitir outro encontro.
+  const encountersArmedRef = useRef(!requireMoveBeforeEncounter);
+  useEffect(() => {
+    if (requireMoveBeforeEncounter) encountersArmedRef.current = false;
+  }, [requireMoveBeforeEncounter]);
 
   // Generate enemies based on location
   useEffect(() => {
@@ -141,6 +181,8 @@ const GameMap: React.FC<GameMapProps> = ({
     const occupiedPositions = new Set<string>();
     occupiedPositions.add("5,5"); // Posição inicial do jogador
     
+    const keepEnemiesFar = requireMoveBeforeEncounter || Date.now() < encounterProtectionUntil;
+
     // Gerar inimigos
     for (let i = 0; i < enemyCount; i++) {
       // Escolher um tipo aleatório de inimigo dos tipos disponíveis
@@ -151,22 +193,27 @@ const GameMap: React.FC<GameMapProps> = ({
       const randomName = names[Math.floor(Math.random() * names.length)];
       
       // Encontrar uma posição válida que não seja ocupada
-      let x, y;
+      let x = 0;
+      let y = 0;
+      let attempts = 0;
       do {
         x = Math.floor(Math.random() * MAP_WIDTH);
         y = Math.floor(Math.random() * MAP_HEIGHT);
+        attempts += 1;
       } while (
-        occupiedPositions.has(`${x},${y}`) ||
-        // Evitar posições no centro do mapa (5,5) ou muito próximas
-        (Math.abs(x - 5) < 2 && Math.abs(y - 5) < 2) ||
-        // Evitar tiles que bloqueiam movimento (água, casas e árvores)
-        (x === 8 && y === 1) || (x === 9 && y === 1) ||
-        (x === 8 && y === 2) || (x === 9 && y === 2) ||
-        (x === 1 && y === 2) || (x === 3 && y === 2) ||
-        (x === 7 && y === 3) || (x === 8 && y === 7) ||
-        (x === 3 && y === 8) || (x === 1 && y === 6) ||
-        // Evitar sobreposição com os coelhos fixos
-        (x === 1 && y === 7) || (x === 9 && y === 7)
+        attempts < 200 && (
+          occupiedPositions.has(`${x},${y}`) ||
+          (keepEnemiesFar && Math.abs(x - 5) + Math.abs(y - 5) < 4) ||
+          (!keepEnemiesFar && Math.abs(x - 5) < 2 && Math.abs(y - 5) < 2) ||
+          // Evitar tiles que bloqueiam movimento (água, casas e árvores)
+          (x === 8 && y === 1) || (x === 9 && y === 1) ||
+          (x === 8 && y === 2) || (x === 9 && y === 2) ||
+          (x === 1 && y === 2) || (x === 3 && y === 2) ||
+          (x === 7 && y === 3) || (x === 8 && y === 7) ||
+          (x === 3 && y === 8) || (x === 1 && y === 6) ||
+          // Evitar sobreposição com os coelhos fixos
+          (x === 1 && y === 7) || (x === 9 && y === 7)
+        )
       );
       
       // Marcar a posição como ocupada
@@ -188,7 +235,7 @@ const GameMap: React.FC<GameMapProps> = ({
     }
     
     setEnemies(newEnemies);
-  }, [enemyTypes, difficulty]);
+  }, [enemyTypes, difficulty, encounterProtectionUntil]);
 
   // Perseguição leve: de tempos em tempos, cada inimigo dá UM passo na
   // direção do jogador — mas só quando está perto. Assim a criança precisa
@@ -216,7 +263,11 @@ const GameMap: React.FC<GameMapProps> = ({
       );
 
     const interval = window.setInterval(() => {
-      if (battleStartedRef.current) return; // já há uma batalha começando
+      if (
+        battleStartedRef.current ||
+        !encountersArmedRef.current ||
+        Date.now() < encounterProtectionUntil
+      ) return;
       const player = positionRef.current;
 
       // Casas ocupadas por inimigos — evita que dois fiquem em cima um do outro.
@@ -286,7 +337,7 @@ const GameMap: React.FC<GameMapProps> = ({
     }, CHASE_INTERVAL);
 
     return () => window.clearInterval(interval);
-  }, [mapData]);
+  }, [mapData, encounterProtectionUntil]);
 
   // Referência para os coelhos fixos no mapa
   const [rabbits, setRabbits] = useState<{name: string, x: number, y: number, flip?: boolean}[]>([]);
@@ -349,6 +400,54 @@ const GameMap: React.FC<GameMapProps> = ({
 
   // Move o jogador uma casa na direção indicada. Esta função é usada tanto
   // pelas setas do teclado quanto pelos botões de toque (D-pad) no celular.
+  const relocateEnemyAwayFrom = (enemyId: number, playerX: number, playerY: number) => {
+    const current = enemiesRef.current;
+    const occupied = new Set(
+      current.filter((enemy) => enemy.active && enemy.id !== enemyId)
+        .map((enemy) => `${enemy.x},${enemy.y}`)
+    );
+    const isBlocked = (x: number, y: number) =>
+      x < 0 || y < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT ||
+      mapData.some((tile) =>
+        tile.x === x && tile.y === y &&
+        ['obstacle', 'water', 'house1', 'house2'].includes(tile.type)
+      );
+
+    let destination: { x: number; y: number } | null = null;
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const x = Math.floor(Math.random() * MAP_WIDTH);
+      const y = Math.floor(Math.random() * MAP_HEIGHT);
+      if (
+        Math.abs(x - playerX) + Math.abs(y - playerY) >= 4 &&
+        !occupied.has(`${x},${y}`) &&
+        !isBlocked(x, y)
+      ) {
+        destination = { x, y };
+        break;
+      }
+    }
+    const next = current.map((enemy) =>
+      enemy.id === enemyId && destination
+        ? { ...enemy, x: destination.x, y: destination.y }
+        : enemy
+    );
+    enemiesRef.current = next;
+    setEnemies(next);
+  };
+
+  const canStartEncounter = () =>
+    encountersArmedRef.current && Date.now() >= encounterProtectionUntil;
+
+  const startEncounter = (enemy: Enemy) => {
+    if (battleStartedRef.current) return;
+    if (!canStartEncounter()) {
+      relocateEnemyAwayFrom(enemy.id, positionRef.current.x, positionRef.current.y);
+      return;
+    }
+    battleStartedRef.current = true;
+    onBattleStartRef.current(enemy);
+  };
+
   const movePlayer = (direction: 'up' | 'down' | 'left' | 'right') => {
     // Calculate new position
     let newX = position.x;
@@ -422,7 +521,13 @@ const GameMap: React.FC<GameMapProps> = ({
       }
     }
     
+    positionRef.current = { x: newX, y: newY };
     setPosition({ x: newX, y: newY });
+
+    if (!encountersArmedRef.current) {
+      encountersArmedRef.current = true;
+      onPostBattleMove?.();
+    }
     
     // Check for enemy encounters
     const encounteredEnemy = enemies.find(
@@ -430,8 +535,7 @@ const GameMap: React.FC<GameMapProps> = ({
     );
     
     if (encounteredEnemy && !battleStartedRef.current) {
-      battleStartedRef.current = true;
-      onBattleStart(encounteredEnemy);
+      startEncounter(encounteredEnemy);
     }
   };
   
@@ -616,7 +720,7 @@ const GameMap: React.FC<GameMapProps> = ({
   );
 
   return (
-    <div ref={containerRef} className="relative w-full h-full overflow-auto p-4">
+    <div className="relative w-full h-full overflow-hidden" style={{ backgroundColor: '#7ec850' }}>
       {/* Background image from location */}
       {locationBackground && (
         <div 
@@ -628,7 +732,11 @@ const GameMap: React.FC<GameMapProps> = ({
       {/* Moldura com o tamanho já reduzido — a grade dentro dela é encolhida
           com transform: scale para caber em telas pequenas */}
       <div
-        className="relative z-10 mx-auto"
+        ref={containerRef}
+        className="absolute inset-x-0 top-[112px] bottom-[150px] z-10 flex items-center justify-center overflow-hidden sm:top-[68px] sm:bottom-[92px]"
+      >
+      <div
+        className="relative"
         style={{
           width: GRID_PX * mapScale,
           height: GRID_PX * mapScale,
@@ -778,19 +886,25 @@ const GameMap: React.FC<GameMapProps> = ({
               transition: 'left 0.4s linear, top 0.4s linear'
             }}
           >
-            <div 
-            onClick={() => {
-              // Mesmo guarda do movimento: evita duas batalhas ao mesmo
-              // tempo se o toque coincidir com o tique de perseguição.
-              if (battleStartedRef.current) return;
-              battleStartedRef.current = true;
-              onBattleStart(enemy);
-            }}
-            className="cursor-pointer"
-            tabIndex={-1} // Desativa foco pelo tab
-          >
-            <Enemy type={enemy.type} name={enemy.name} />
-          </div>
+            <div
+              onClick={() => startEncounter(enemy)}
+              className="flex flex-col items-center cursor-pointer"
+              tabIndex={-1}
+            >
+              <span
+                className="mb-1 truncate rounded border border-gray-700 bg-white text-center font-pixel leading-tight text-gray-900 shadow"
+                title={enemy.name}
+                style={{
+                  width: `${58 / mapScale}px`,
+                  fontSize: `${11 / mapScale}px`,
+                  padding: `${2 / mapScale}px ${3 / mapScale}px`,
+                  borderWidth: `${1 / mapScale}px`,
+                }}
+              >
+                {animalLabels[enemy.type] || 'Inimigo'}
+              </span>
+              <Enemy type={enemy.type} name={enemy.name} size="small" showName={false} />
+            </div>
           </div>
         ))}
         
@@ -876,6 +990,7 @@ const GameMap: React.FC<GameMapProps> = ({
         </div>
       )}
       </div>
+      </div>
       
       {/* Portal mágico */}
       {showPortal && (
@@ -910,21 +1025,19 @@ const GameMap: React.FC<GameMapProps> = ({
       )}
       
       {isTouchDevice ? (
-        <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm p-2 rounded-md text-xs max-w-[55%]">
-          <p>Toque nas setas para andar</p>
-          <p>Toque em um animal mágico para batalhar!</p>
+      <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm p-2 rounded-md text-sm max-w-[55%]">
+          <p>⬆️⬇️⬅️➡️ Andar</p>
+          <p>Toque no animal para lutar</p>
           {showPortal && (
-            <p className="text-purple-700 font-bold">Um portal mágico apareceu! Toque nele para usar</p>
+            <p className="text-purple-700 font-bold">✨ Toque no portal</p>
           )}
         </div>
       ) : (
-        <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm p-2 rounded-md text-sm">
-          <p>Use as <kbd className="bg-gray-200 px-1 rounded mx-1">↑</kbd><kbd className="bg-gray-200 px-1 rounded mx-1">↓</kbd><kbd className="bg-gray-200 px-1 rounded mx-1">←</kbd><kbd className="bg-gray-200 px-1 rounded mx-1">→</kbd> para se mover</p>
-          <p>Toque em um animal mágico para iniciar uma batalha!</p>
-          <p>Toque nas casas, árvores e água para obter informações!</p>
-          <p>Siga os caminhos amarelos para ir a outros locais conectados</p>
+        <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm p-2 rounded-md text-base">
+          <p>Setas: andar</p>
+          <p>Animal: lutar • Caminho: mudar de lugar</p>
           {showPortal && (
-            <p className="text-purple-700 font-bold">Um portal mágico apareceu! Pressione <kbd className="bg-purple-700 px-1 rounded text-white">P</kbd> para usar</p>
+            <p className="text-purple-700 font-bold">✨ P: usar portal</p>
           )}
         </div>
       )}

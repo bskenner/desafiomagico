@@ -152,7 +152,7 @@ interface BattleScreenProps {
 
 const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
   const { character } = useCharacter();
-  const { mana, gold, spendMana, addGold, rechargeMana, items, useItem } = useGameResources();
+  const { mana, maxMana, gold, spendMana, addGold, rechargeMana, items, useItem } = useGameResources();
   const { playHit, playSuccess, playBattleMusic, stopBattleMusic } = useAudio();
   const { spellHistory, addSpellToHistory } = useSpells();
   const { incrementAchievementProgress } = useAchievements();
@@ -921,11 +921,12 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
                 minWidth: '160px',
               }}
             >
-              <div style={{ fontSize: '8px', marginBottom: '4px' }}>HP</div>
+              {/* Vida e mana ficam juntas e sempre visíveis durante a batalha. */}
+              <div style={{ fontSize: '10px', marginBottom: '4px' }}>❤️ VIDA</div>
               <div
                 style={{
                   width: '100%',
-                  height: '8px',
+                  height: '10px',
                   background: '#2a2a2a',
                   border: '2px solid #6b7280',
                   position: 'relative',
@@ -935,18 +936,35 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
                   style={{
                     width: `${playerHealth}%`,
                     height: '100%',
-                    background:
-                      playerHealth > 60
-                        ? '#4ade80'
-                        : playerHealth > 30
-                        ? '#fbbf24'
-                        : '#ef4444',
+                    background: playerHealth > 60 ? '#4ade80' : playerHealth > 30 ? '#fbbf24' : '#ef4444',
                     transition: 'width 0.5s ease-out',
                   }}
                 />
               </div>
-              <div style={{ fontSize: '8px', textAlign: 'right', marginTop: '2px' }}>
+              <div style={{ fontSize: '9px', textAlign: 'right', marginTop: '2px' }}>
                 {playerHealth}/100
+              </div>
+              <div style={{ fontSize: '10px', margin: '6px 0 4px' }}>💧 MANA</div>
+              <div
+                style={{
+                  width: '100%',
+                  height: '10px',
+                  background: '#2a2a2a',
+                  border: '2px solid #6b7280',
+                  position: 'relative',
+                }}
+              >
+                <div
+                  style={{
+                    width: `${maxMana > 0 ? Math.min(100, (mana / maxMana) * 100) : 0}%`,
+                    height: '100%',
+                    background: '#339af0',
+                    transition: 'width 0.5s ease-out',
+                  }}
+                />
+              </div>
+              <div style={{ fontSize: '9px', textAlign: 'right', marginTop: '2px' }}>
+                {mana}/{maxMana}
               </div>
             </div>
           </div>
@@ -1018,6 +1036,7 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
                 locationDifficulty={enemy.difficulty}
                 onComplete={handleSpellSequenceComplete}
                 onKeyInput={handlePlayerKeyInput}
+                countAcceptedCharactersForMastery
               />
             </div>
           )}

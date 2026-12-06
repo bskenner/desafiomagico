@@ -566,6 +566,27 @@ canvas {
   touch-action: none;
 }
 
+.toaster[data-sonner-toaster][data-y-position="bottom"] {
+  bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.toaster [data-sonner-toast] {
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 14px 16px;
+}
+
+.toaster [data-description] {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .toaster[data-sonner-toaster][data-y-position="bottom"] {
+    bottom: calc(7rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
 @supports (padding: max(0px)) {
   body {
     padding-left: env(safe-area-inset-left);

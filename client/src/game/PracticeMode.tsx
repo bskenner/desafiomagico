@@ -162,7 +162,7 @@ const PracticeMode: React.FC<PracticeModeProps> = ({ onClose }) => {
           >
             <div
               style={{
-                fontSize: '11px',
+                fontSize: '13px',
                 color: '#1a1a1a',
                 textAlign: 'center',
                 marginBottom: '10px',
@@ -192,13 +192,13 @@ const PracticeMode: React.FC<PracticeModeProps> = ({ onClose }) => {
             </div>
             <div
               style={{
-                fontSize: '8px',
+                fontSize: '11px',
                 color: '#4b5563',
                 textAlign: 'center',
                 marginTop: '8px',
               }}
             >
-              E {masteredNumbers} de {TOTAL_DIGITS} números • ⭐ {stars} estrelas
+              {masteredNumbers} de {TOTAL_DIGITS} números • ⭐ {stars} estrelas
             </div>
           </div>
 

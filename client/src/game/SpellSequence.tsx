@@ -24,6 +24,8 @@ interface SpellSequenceProps {
   onKeyInput?: (key: string, correct: boolean) => void;
   /** Modo prática: sem cronômetro e sem possibilidade de "perder por tempo". */
   practiceMode?: boolean;
+  /** Na batalha, todo caractere aceito como correto ajuda no treino, mesmo após uma tentativa errada. */
+  countAcceptedCharactersForMastery?: boolean;
 }
 
 // Sequências mais curtas para crianças pequenas (4-6 anos). Em reinos avançados
@@ -113,7 +115,14 @@ const charColors = [
   { bg: '#ff922b', border: '#e8590c' },  // laranja
 ];
 
-const SpellSequence: React.FC<SpellSequenceProps> = ({ difficulty, locationDifficulty = 1, onComplete, onKeyInput, practiceMode = false }) => {
+const SpellSequence: React.FC<SpellSequenceProps> = ({
+  difficulty,
+  locationDifficulty = 1,
+  onComplete,
+  onKeyInput,
+  practiceMode = false,
+  countAcceptedCharactersForMastery = false,
+}) => {
   const { isTouchDevice } = useIsMobile();
   const { playSuccess, playHit } = useAudio();
   const recordAttempt = useLearningProgress((state) => state.recordAttempt);
@@ -188,8 +197,12 @@ const SpellSequence: React.FC<SpellSequenceProps> = ({ difficulty, locationDiffi
       playSuccess();
       onKeyInput?.(upperKey, true);
 
-      // Registra o domínio: só conta como "acerto" se foi na primeira tentativa
-      recordAttempt(sequence[currentIndex], !failedCurrentRef.current);
+      // No treino livre, mantém o critério de primeira tentativa. Na batalha,
+      // qualquer tecla correta aceita também conta para o progresso de letras.
+      recordAttempt(
+        sequence[currentIndex],
+        countAcceptedCharactersForMastery || !failedCurrentRef.current
+      );
       failedCurrentRef.current = false;
 
       setTimeout(() => setShowSparkle(null), 350);
@@ -223,7 +236,7 @@ const SpellSequence: React.FC<SpellSequenceProps> = ({ difficulty, locationDiffi
       // sem pressão. O erro só dá o feedback visual/sonoro e afeta o combo perfeito.
       setTimeout(() => setShakeIndex(null), 500);
     }
-  }, [isActive, currentIndex, sequence, userInput, onComplete, playSuccess, playHit, onKeyInput, recordAttempt, incrementAchievementProgress]);
+  }, [isActive, currentIndex, sequence, userInput, onComplete, playSuccess, playHit, onKeyInput, recordAttempt, incrementAchievementProgress, countAcceptedCharactersForMastery]);
 
   useEffect(() => {
     if (!isActive || isTouchDevice) return;
@@ -317,7 +330,7 @@ const SpellSequence: React.FC<SpellSequenceProps> = ({ difficulty, locationDiffi
                 <div
                   style={{
                     marginTop: '6px',
-                    fontSize: '0.95rem',
+                    fontSize: '1.1rem',
                     fontWeight: 'bold',
                     color: isCurrent ? '#fff' : '#cdb4f0',
                     textShadow: '2px 2px 0 #000',
