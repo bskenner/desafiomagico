@@ -906,65 +906,59 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
           >
             <AnimalWizard size="medium" showName={true} isCasting={isPlayerCasting} />
 
-            {/* Pokémon-style player HP plaque */}
-            <div
-              style={{
-                background: 'white',
-                color: 'black',
-                border: '4px solid #6b7280',
-                borderRadius: '6px',
-                padding: '6px 10px',
-                fontFamily: "'Press Start 2P', cursive",
-                fontSize: '9px',
-                boxShadow: '3px 3px 0 rgba(0,0,0,0.5)',
-                marginTop: '6px',
-                minWidth: '160px',
-              }}
-            >
-              {/* Vida e mana ficam juntas e sempre visíveis durante a batalha. */}
-              <div style={{ fontSize: '10px', marginBottom: '4px' }}>❤️ VIDA</div>
+            {/* Vida e mana ficam juntas e sempre visíveis durante a batalha. */}
+            <div className="mt-2 flex items-start gap-2">
               <div
                 style={{
-                  width: '100%',
-                  height: '10px',
-                  background: '#2a2a2a',
-                  border: '2px solid #6b7280',
-                  position: 'relative',
+                  background: 'white',
+                  color: 'black',
+                  border: '4px solid #6b7280',
+                  borderRadius: '6px',
+                  padding: '7px 8px',
+                  fontFamily: "'Press Start 2P', cursive",
+                  fontSize: '10px',
+                  boxShadow: '3px 3px 0 rgba(0,0,0,0.5)',
+                  width: 'clamp(100px, calc((100vw - 108px) / 2), 138px)',
                 }}
               >
-                <div
-                  style={{
-                    width: `${playerHealth}%`,
-                    height: '100%',
-                    background: playerHealth > 60 ? '#4ade80' : playerHealth > 30 ? '#fbbf24' : '#ef4444',
-                    transition: 'width 0.5s ease-out',
-                  }}
-                />
+                <div style={{ marginBottom: '5px' }}>❤️ VIDA</div>
+                <div style={{ width: '100%', height: '11px', background: '#2a2a2a', border: '2px solid #6b7280' }}>
+                  <div
+                    style={{
+                      width: `${playerHealth}%`,
+                      height: '100%',
+                      background: playerHealth > 60 ? '#4ade80' : playerHealth > 30 ? '#fbbf24' : '#ef4444',
+                      transition: 'width 0.5s ease-out',
+                    }}
+                  />
+                </div>
+                <div style={{ textAlign: 'right', marginTop: '4px' }}>{playerHealth}/100</div>
               </div>
-              <div style={{ fontSize: '9px', textAlign: 'right', marginTop: '2px' }}>
-                {playerHealth}/100
-              </div>
-              <div style={{ fontSize: '10px', margin: '6px 0 4px' }}>💧 MANA</div>
               <div
                 style={{
-                  width: '100%',
-                  height: '10px',
-                  background: '#2a2a2a',
-                  border: '2px solid #6b7280',
-                  position: 'relative',
+                  background: 'white',
+                  color: 'black',
+                  border: '4px solid #6b7280',
+                  borderRadius: '6px',
+                  padding: '7px 8px',
+                  fontFamily: "'Press Start 2P', cursive",
+                  fontSize: '10px',
+                  boxShadow: '3px 3px 0 rgba(0,0,0,0.5)',
+                  width: 'clamp(100px, calc((100vw - 108px) / 2), 138px)',
                 }}
               >
-                <div
-                  style={{
-                    width: `${maxMana > 0 ? Math.min(100, (mana / maxMana) * 100) : 0}%`,
-                    height: '100%',
-                    background: '#339af0',
-                    transition: 'width 0.5s ease-out',
-                  }}
-                />
-              </div>
-              <div style={{ fontSize: '9px', textAlign: 'right', marginTop: '2px' }}>
-                {mana}/{maxMana}
+                <div style={{ marginBottom: '5px' }}>💧 MANA</div>
+                <div style={{ width: '100%', height: '11px', background: '#2a2a2a', border: '2px solid #6b7280' }}>
+                  <div
+                    style={{
+                      width: `${maxMana > 0 ? Math.min(100, (mana / maxMana) * 100) : 0}%`,
+                      height: '100%',
+                      background: '#339af0',
+                      transition: 'width 0.5s ease-out',
+                    }}
+                  />
+                </div>
+                <div style={{ textAlign: 'right', marginTop: '4px' }}>{mana}/{maxMana}</div>
               </div>
             </div>
           </div>
