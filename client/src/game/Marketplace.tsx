@@ -267,7 +267,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({ onClose }) => {
         {/* Header dialog box */}
         <div style={{ padding: "12px" }}>
           <DialogBox>
-            <div className="flex justify-between items-center gap-3">
+            <div className="marketplace-header-row flex justify-between items-center gap-3">
               <h2 style={{ fontSize: "16px", margin: 0, fontFamily: PIXEL_FONT }}>
                 Vendinha Mágica
               </h2>

@@ -203,6 +203,7 @@ const PotionLab: React.FC<PotionLabProps> = ({ onClose }) => {
       >
         {/* Cabeçalho */}
         <div
+          className="potion-lab-header"
           style={{
             background: 'linear-gradient(180deg, #63e6be 0%, #0ca678 100%)',
             color: 'white',
