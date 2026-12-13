@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -766,6 +767,355 @@ canvas {
 .map-play-area {
   top: max(112px, calc(env(safe-area-inset-top, 0px) + 104px));
   bottom: 64px;
+}
+
+/* Animal Wizards field guide: tactile, sunlit miniature landscapes. */
+.location-select-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .72) !important;
+  border-radius: 26px !important;
+  padding: clamp(14px, 2.5vw, 28px) !important;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.88), transparent 44%),
+    linear-gradient(145deg, #fff9e8 0%, #f2edcf 54%, #d8e9c4 100%) !important;
+  box-shadow: 0 18px 38px rgba(44, 67, 49, .24), inset 0 2px 0 #fff !important;
+  font-family: 'Nunito', sans-serif !important;
+  image-rendering: auto !important;
+}
+
+.location-select-shell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .28;
+  pointer-events: none;
+  background-image: radial-gradient(#a7b987 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(135deg, black, transparent 72%);
+}
+
+.location-select-instructions {
+  margin-bottom: 20px !important;
+  border: 1px solid rgba(255,255,255,.5) !important;
+  border-radius: 15px !important;
+  padding: 11px 16px !important;
+  background: linear-gradient(120deg, #425d67, #334c52) !important;
+  box-shadow: 0 5px 0 #263d42, inset 0 1px 0 rgba(255,255,255,.28) !important;
+  font: 800 12px/1.55 'Nunito', sans-serif !important;
+  letter-spacing: .025em;
+}
+
+.realm-card,
+.place-card {
+  position: relative;
+  border-radius: 20px !important;
+  overflow: hidden;
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease !important;
+  font-family: 'Nunito', sans-serif !important;
+  image-rendering: auto !important;
+}
+
+.realm-card {
+  min-height: 176px !important;
+  padding: 14px 12px !important;
+  border-width: 2px !important;
+  box-shadow: 0 8px 0 rgba(47,63,46,.25), 0 14px 20px rgba(50,69,47,.14), inset 0 2px 0 rgba(255,255,255,.75) !important;
+}
+
+.realm-card::after,
+.place-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(145deg, rgba(255,255,255,.24), transparent 42%, rgba(45,58,45,.08));
+}
+
+.realm-card:hover:not(:disabled),
+.place-card:hover {
+  transform: translateY(-4px) scale(1.025) !important;
+  filter: saturate(1.08);
+}
+
+.realm-card:active:not(:disabled),
+.place-card:active {
+  transform: translateY(1px) scale(.99) !important;
+}
+
+.realm-card.is-selected {
+  outline: 3px solid #f4c95d;
+  outline-offset: 3px;
+  box-shadow: 0 9px 0 rgba(47,63,46,.22), 0 15px 28px rgba(212,164,50,.25), inset 0 2px 0 rgba(255,255,255,.8) !important;
+}
+
+.realm-card:disabled {
+  background: linear-gradient(145deg, #78877e, #52635a) !important;
+  border-color: rgba(232, 231, 200, .72) !important;
+  opacity: 1 !important;
+}
+
+.realm-lock-overlay {
+  z-index: 1;
+  background: linear-gradient(150deg, rgba(30, 47, 41, .18), rgba(20, 37, 33, .52)) !important;
+  pointer-events: none;
+}
+
+.realm-card:disabled .realm-name {
+  position: absolute;
+  z-index: 3;
+  right: 6px;
+  bottom: 31px;
+  left: 6px;
+  margin: 0;
+  color: #fff8df;
+  font-size: 12px;
+  text-shadow: 0 2px 3px rgba(22, 37, 31, .9);
+}
+
+.realm-card:disabled .realm-lock-overlay svg {
+  width: 44px;
+  height: 44px;
+}
+
+.realm-artwell,
+.place-artwell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin: 1px auto 6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,.78), rgba(255,255,255,.12) 68%, transparent 70%);
+  filter: drop-shadow(0 8px 5px rgba(48,67,45,.22));
+}
+
+.realm-name {
+  display: block;
+  margin: 5px auto 7px;
+  color: #304942;
+  font-size: clamp(13px, 1.25vw, 16px);
+  font-weight: 900;
+  line-height: 1.15;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8);
+}
+
+.place-card {
+  min-height: 156px !important;
+  padding: 10px 8px !important;
+  border: 1px solid rgba(139,111,57,.45) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, #fffef4, transparent 68%),
+    linear-gradient(160deg, #fff8db, #e9d9a8) !important;
+  box-shadow: 0 6px 0 #b49a5b, 0 11px 18px rgba(69,64,35,.13), inset 0 1px 0 #fff !important;
+}
+
+.place-name {
+  display: block;
+  min-height: 32px;
+  padding: 2px 4px;
+  color: #54452c;
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.place-play-mark {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(255,255,255,.85);
+  border-radius: 50%;
+  background: linear-gradient(150deg, #82c979, #32864a);
+  box-shadow: 0 3px 0 #28683a, 0 5px 9px rgba(41,80,45,.24);
+}
+
+.locked-place-card {
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #75817a, #4b5a53) !important;
+  box-shadow: 0 6px 0 #39463f, 0 10px 18px rgba(30,47,38,.18);
+}
+
+.storybook-map-grid {
+  overflow: visible;
+  border-radius: 24px;
+  background: #78b763;
+  box-shadow: 0 0 0 4px rgba(255,248,220,.96), 0 12px 0 rgba(46,72,44,.3), 0 22px 48px rgba(24,49,40,.35), inset 0 2px 0 rgba(255,255,255,.78);
+  transform-style: preserve-3d;
+}
+
+.map-tile {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 1px 2px 0 rgba(255,255,255,.16), inset -1px -3px 0 rgba(32,76,44,.13);
+}
+
+.map-tile-grass {
+  background:
+    radial-gradient(ellipse at 24% 18%, rgba(235,255,182,.26), transparent 44%),
+    linear-gradient(145deg, #9bd578 0%, #78bf68 58%, #65a95e 100%) !important;
+}
+
+.map-tile-grass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .32;
+  background: radial-gradient(ellipse at 65% 78%, rgba(39,103,56,.2), transparent 54%);
+}
+
+.map-tile-path {
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 26% 18%, rgba(255,255,255,.72), transparent 54%),
+    linear-gradient(145deg, #f8e7a8 0%, #e9cb7b 60%, #d9b864 100%) !important;
+  box-shadow: inset 1px 2px 0 rgba(255,255,255,.56), inset -1px -3px 0 rgba(145,106,48,.2) !important;
+}
+
+.map-tile-water {
+  z-index: 2;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 30% 24%, rgba(255,255,255,.88), transparent 26%),
+    linear-gradient(155deg, #86e5e4, #36a9c0 55%, #28799e) !important;
+  box-shadow: inset 0 3px 8px rgba(25,88,117,.3), 0 4px 9px rgba(37,94,103,.22) !important;
+}
+
+.map-tile-water::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  top: 34%;
+  width: 54%;
+  height: 8%;
+  border-radius: 50%;
+  background: rgba(255,255,255,.75);
+  box-shadow: 14px 13px 0 -2px rgba(220,255,250,.45);
+}
+
+.map-tile-obstacle {
+  background:
+    radial-gradient(ellipse at 50% 75%, rgba(39,83,42,.35), transparent 45%),
+    linear-gradient(145deg, #a2d87b, #6ab45d) !important;
+}
+
+.map-tile-obstacle > div > div:last-child {
+  border-radius: 45% 52% 42% 50% !important;
+  background:
+    radial-gradient(ellipse at 32% 22%, #b8ed8b 0 12%, transparent 34%),
+    radial-gradient(ellipse at 38% 34%, #70c65e, #388d4d 70%) !important;
+  box-shadow: 7px 8px 0 rgba(34,88,46,.22), inset -7px -8px 0 rgba(24,86,46,.17), inset 4px 3px 0 rgba(255,255,255,.25) !important;
+}
+
+.map-tile-house1 > div,
+.map-tile-house2 > div {
+  filter: drop-shadow(0 6px 4px rgba(75,63,37,.28));
+}
+
+.map-tile-house1 > div > div:first-child,
+.map-tile-house2 > div > div:first-child {
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(100deg, #fff0ad, #e7c66d 70%, #c49c4b) !important;
+  box-shadow: inset 3px 0 rgba(255,255,255,.4), inset -3px 0 rgba(125,83,35,.15);
+}
+
+.map-tile-house1 > div > div:last-child,
+.map-tile-house2 > div > div:last-child {
+  background: linear-gradient(135deg, #fa9275, #cf524b 70%, #a94345) !important;
+  filter: drop-shadow(0 3px 0 rgba(111,48,42,.35));
+}
+
+.character::before,
+.map-actor-shadow {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 3px;
+  width: 36px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(31,61,39,.28);
+  filter: blur(3px);
+  transform: translateX(-50%);
+}
+
+.character {
+  filter: drop-shadow(0 8px 6px rgba(29,52,39,.25));
+}
+
+.map-enemy-token {
+  position: absolute;
+  filter: drop-shadow(0 7px 5px rgba(31,52,40,.3));
+}
+
+.map-enemy-token::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 4px;
+  width: 34px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(31,61,39,.3);
+  filter: blur(3px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.portal-aura {
+  filter: drop-shadow(0 0 12px rgba(242,203,255,.9));
+}
+
+.portal-aura svg {
+  overflow: visible;
+}
+
+.map-hud-note {
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 16px !important;
+  color: #314843;
+  background: rgba(255,250,230,.9) !important;
+  box-shadow: 0 6px 16px rgba(42,68,48,.18), inset 0 1px #fff;
+}
+
+@media (max-width: 640px) {
+  .location-select-shell {
+    margin-bottom: 16px;
+  }
+  .realm-card {
+    min-height: 148px !important;
+    padding: 10px 8px !important;
+  }
+  .realm-artwell svg {
+    max-width: 58px;
+    max-height: 58px;
+  }
+  .place-card {
+    min-height: 142px !important;
+  }
+  .map-play-area {
+    top: max(126px, calc(env(safe-area-inset-top, 0px) + 118px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realm-card,
+  .place-card {
+    transition: none !important;
+  }
+  .map-tile-water {
+    animation: none !important;
+  }
 }
 
 @media (min-width: 640px) {

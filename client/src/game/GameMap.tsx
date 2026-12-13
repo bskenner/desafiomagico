@@ -743,7 +743,7 @@ const GameMap: React.FC<GameMapProps> = ({
         }}
       >
       <div 
-        className="relative grid"
+          className="storybook-map-grid relative grid"
         style={{ 
           gridTemplateColumns: `repeat(${MAP_WIDTH}, ${TILE_SIZE}px)`,
           gridTemplateRows: `repeat(${MAP_HEIGHT}, ${TILE_SIZE}px)`,
@@ -762,7 +762,7 @@ const GameMap: React.FC<GameMapProps> = ({
           return (
             <div
               key={`tile-${index}`}
-              className={`${tileStyle.className} border-none ${isInteractive ? 'cursor-pointer' : ''}`} 
+              className={`${tileStyle.className} map-tile map-tile-${tile.type} border-none ${isInteractive ? 'cursor-pointer' : ''}`}
               style={{
                 width: TILE_SIZE,
                 height: TILE_SIZE,
@@ -878,7 +878,7 @@ const GameMap: React.FC<GameMapProps> = ({
         {enemies.map(enemy => enemy.active && (
           <div
             key={`enemy-${enemy.id}`}
-            className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer"
+            className="map-enemy-token absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer"
             style={{
               left: (enemy.x + 0.5) * TILE_SIZE,
               top: (enemy.y + 0.5) * TILE_SIZE,
@@ -912,7 +912,7 @@ const GameMap: React.FC<GameMapProps> = ({
         {rabbits.map((rabbit, index) => (
           <div
             key={`rabbit-${index}`}
-            className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer"
+            className="map-enemy-token absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer"
             style={{
               left: (rabbit.x + 0.5) * TILE_SIZE,
               top: (rabbit.y + 0.5) * TILE_SIZE,
@@ -999,7 +999,7 @@ const GameMap: React.FC<GameMapProps> = ({
           onClick={onPortalClick}
           tabIndex={-1} // Desativa foco pelo tab
         >
-          <div className="animate-pulse">
+          <div className="portal-aura animate-pulse">
             <svg 
               width="100" 
               height="100" 

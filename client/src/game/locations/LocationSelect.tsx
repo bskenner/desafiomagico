@@ -375,7 +375,7 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ onSelectLocation, keybo
 
   return (
     <div
-      className="rounded-lg p-4 max-w-5xl mx-auto"
+      className="location-select-shell rounded-lg p-4 max-w-5xl mx-auto"
       style={{
         background: 'rgba(255, 255, 255, 0.92)',
         border: '6px solid #6b7280',
@@ -386,7 +386,7 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ onSelectLocation, keybo
     >
       {/* === Instruction bar — tells the child which keys to use === */}
       <div
-        className="mb-4 text-center"
+        className="location-select-instructions mb-4 text-center"
         style={{
           background: '#3a1a5a',
           color: 'white',
@@ -419,9 +419,9 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ onSelectLocation, keybo
               disabled={!isAvailable}
               aria-label={scenario.name}
               className={`
-                relative overflow-hidden p-3 transition-all
+                realm-card relative overflow-hidden p-3 transition-all
                 ${isAvailable ? 'cursor-pointer hover:scale-105 active:scale-95' : 'cursor-not-allowed'}
-                ${isSelected ? 'ring-4 ring-yellow-400' : ''}
+                ${isSelected ? 'is-selected ring-4 ring-yellow-400' : ''}
               `}
               style={{
                 background: isAvailable 
@@ -439,17 +439,19 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ onSelectLocation, keybo
                 transform: isFocused ? 'scale(1.05)' : 'scale(1)',
               }}
             >
-              {/* Big icon - the main visual */}
-              <div className="flex justify-center mb-2" style={{ filter: isAvailable ? 'drop-shadow(2px 2px 0 rgba(0,0,0,0.3))' : 'grayscale(1)' }}>
+              {/* Scene art stays decorative; the realm name is the clear focal point. */}
+              <div className="realm-artwell flex justify-center" style={{ filter: isAvailable ? undefined : 'grayscale(1)' }}>
                 <Icon size={70} />
               </div>
+
+              <span className="realm-name">{scenario.name}</span>
               
               {/* Difficulty stars - visual only */}
               <DifficultyStars level={scenario.difficulty} max={4} />
               
               {/* Lock overlay if not available */}
               {!isAvailable && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                <div className="realm-lock-overlay absolute inset-0 flex items-center justify-center bg-black/50">
                   <PixelLock size={70} />
                 </div>
               )}
@@ -467,7 +469,7 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ onSelectLocation, keybo
             key={location.id}
             onClick={() => onSelectLocation(location)}
             aria-label={location.name}
-            className="relative bg-gradient-to-b from-amber-50 to-amber-100 hover:scale-105 active:scale-95 transition-all cursor-pointer overflow-hidden"
+            className="place-card relative bg-gradient-to-b from-amber-50 to-amber-100 hover:scale-105 active:scale-95 transition-all cursor-pointer overflow-hidden"
             style={{
               border: isFocused ? '3px solid #ffd700' : '3px solid #6b3410',
               borderRadius: '8px',
@@ -480,9 +482,11 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ onSelectLocation, keybo
             }}
           >
             {/* Scene icon */}
-            <div className="flex justify-center mb-1" style={{ filter: 'drop-shadow(2px 2px 0 rgba(0,0,0,0.3))' }}>
+            <div className="place-artwell flex justify-center mb-1">
               <PixelSceneIcon type={location.id} size={56} />
             </div>
+
+            <span className="place-name">{location.name}</span>
             
             {/* Difficulty visual */}
             <DifficultyStars level={location.difficulty} max={5} />
@@ -499,8 +503,7 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ onSelectLocation, keybo
             
             {/* Play arrow on hover - visual cue */}
             <div 
-              className="absolute bottom-2 right-2 bg-green-500 rounded-full p-1 border-2 border-black"
-              style={{ boxShadow: '0 2px 0 0 #2f7a2f' }}
+              className="place-play-mark"
             >
               <PixelPlayArrow size={20} />
             </div>
@@ -519,7 +522,7 @@ const LocationSelect: React.FC<LocationSelectProps> = ({ onSelectLocation, keybo
                 key={location.id}
                 role="img"
                 aria-label={`${location.name} (bloqueado)`}
-                className="relative bg-gray-800 overflow-hidden opacity-75"
+                className="locked-place-card relative bg-gray-800 overflow-hidden opacity-75"
                 style={{
                   border: '3px solid #1a1a1a',
                   borderRadius: '8px',
