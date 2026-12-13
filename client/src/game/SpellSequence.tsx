@@ -26,6 +26,8 @@ interface SpellSequenceProps {
   practiceMode?: boolean;
   /** Na batalha, todo caractere aceito como correto ajuda no treino, mesmo após uma tentativa errada. */
   countAcceptedCharactersForMastery?: boolean;
+  /** Apenas acabamento visual da sequência quando ela aparece na batalha. */
+  battleVisuals?: boolean;
 }
 
 // Sequências mais curtas para crianças pequenas (4-6 anos). Em reinos avançados
@@ -122,6 +124,7 @@ const SpellSequence: React.FC<SpellSequenceProps> = ({
   onKeyInput,
   practiceMode = false,
   countAcceptedCharactersForMastery = false,
+  battleVisuals = false,
 }) => {
   const { isTouchDevice } = useIsMobile();
   const { playSuccess, playHit } = useAudio();
@@ -266,7 +269,7 @@ const SpellSequence: React.FC<SpellSequenceProps> = ({
 
   return (
     <>
-      <div className={`pixel-border bg-gradient-to-b from-purple-700 to-purple-900 p-6 shadow-2xl ${isTouchDevice ? 'mb-64' : ''}`}>
+      <div className={`pixel-border bg-gradient-to-b from-purple-700 to-purple-900 p-6 shadow-2xl ${isTouchDevice ? 'mb-64' : ''} ${battleVisuals ? 'battle-sequence-panel' : ''}`}>
         {/* Título grande e visual */}
         <div className="mb-4 text-center">
           <div className="pixel-text text-2xl text-yellow-300" style={{ textShadow: '3px 3px 0 #000' }}>
@@ -276,7 +279,7 @@ const SpellSequence: React.FC<SpellSequenceProps> = ({
 
         {/* Barra de tempo visual — escondida no modo prática (sem pressão) */}
         {!practiceMode && (
-          <div className="w-full h-4 bg-gray-800 border-2 border-black mb-6 overflow-hidden">
+          <div className={`w-full h-4 bg-gray-800 border-2 border-black mb-6 overflow-hidden ${battleVisuals ? 'battle-sequence-time' : ''}`}>
             <div
               className="h-full transition-all duration-1000 ease-linear"
               style={{
@@ -305,6 +308,7 @@ const SpellSequence: React.FC<SpellSequenceProps> = ({
                     flex items-center justify-center font-bold rounded-lg
                     border-4 border-black pixel-number
                     ${isCurrent ? 'spell-char-current' : ''}
+                    ${battleVisuals ? 'battle-sequence-letter' : ''}
                   `}
                   style={{
                     width: '80px',
@@ -312,7 +316,13 @@ const SpellSequence: React.FC<SpellSequenceProps> = ({
                     fontSize: '3rem',
                     backgroundColor: isCompleted ? '#51cf66' : isCurrent ? color.bg : '#495057',
                     color: isCompleted ? '#fff' : isCurrent ? '#000' : '#adb5bd',
-                    boxShadow: isCurrent
+                    boxShadow: battleVisuals
+                      ? isCurrent
+                        ? `0 8px 0 0 ${color.border}, inset 0 4px 0 rgba(255,255,255,0.6), inset 0 -5px 0 rgba(0,0,0,0.22), 0 14px 24px rgba(5,10,30,0.45)`
+                        : isCompleted
+                          ? '0 6px 0 0 #2f9e44, inset 0 3px 0 rgba(255,255,255,0.45), inset 0 -4px 0 rgba(0,0,0,0.2), 0 10px 16px rgba(5,10,30,0.3)'
+                          : '0 6px 0 0 #212529, inset 0 3px 0 rgba(255,255,255,0.2), inset 0 -4px 0 rgba(0,0,0,0.24), 0 10px 16px rgba(5,10,30,0.3)'
+                      : isCurrent
                       ? `0 6px 0 0 ${color.border}, inset 0 -4px 0 0 rgba(0,0,0,0.2)`
                       : isCompleted
                         ? '0 4px 0 0 #2f9e44, inset 0 -3px 0 0 rgba(0,0,0,0.2)'

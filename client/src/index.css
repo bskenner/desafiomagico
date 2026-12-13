@@ -441,6 +441,197 @@ input:focus-visible,
   cursor: not-allowed;
 }
 
+/* Battle-only finish: a softly lit miniature arena with tactile controls. */
+.battle-frame {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.battle-stage {
+  isolation: isolate;
+  background-color: #90c9a5;
+}
+
+.battle-enemy-card,
+.battle-resource-card {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.battle-resource-card {
+  position: relative;
+  z-index: 1;
+}
+
+.battle-resource-track {
+  overflow: hidden;
+  border-radius: 999px;
+  border-color: #65472d !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.battle-health-fill,
+.battle-mana-fill {
+  border-radius: inherit;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.42), inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.battle-player-sprite {
+  transform-origin: 50% 100%;
+  animation: battleWizardBreathing 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 9px 7px rgba(12, 25, 34, 0.34));
+}
+
+@keyframes battleWizardBreathing {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.012); }
+}
+
+.battle-controls {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.9), transparent 62%),
+    linear-gradient(155deg, #fff8e8 0%, #f1dfbd 100%);
+}
+
+.battle-resource-strip {
+  width: fit-content;
+  margin: 0 auto 1rem;
+  padding: 8px 18px;
+  border: 2px solid rgba(125, 84, 45, 0.42);
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(244, 222, 185, 0.9));
+  box-shadow: 0 4px 0 rgba(120, 78, 39, 0.22), inset 0 1px 0 #fff;
+}
+
+.battle-spell-button {
+  position: relative;
+  min-height: 126px;
+  overflow: hidden;
+  transform: translateY(0);
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+.battle-spell-button:not(:disabled):hover {
+  filter: brightness(1.06);
+  transform: translateY(-3px);
+}
+
+.battle-spell-button:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(35, 35, 35, 0.55) !important;
+}
+
+.battle-spell-button:disabled {
+  filter: saturate(0.6);
+}
+
+.battle-heal-button {
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+.battle-heal-button:hover {
+  filter: brightness(1.04);
+  transform: translateY(-2px);
+}
+
+.battle-heal-button:active {
+  transform: translateY(2px);
+}
+
+.battle-spell-sequence-overlay {
+  padding: 12px;
+  overflow: auto;
+  background: rgba(12, 19, 39, 0.68);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.battle-sequence-panel {
+  max-width: min(100%, 560px);
+  border: 4px solid #f5d88a !important;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #393678 0%, #252652 54%, #171c3f 100%) !important;
+  box-shadow:
+    0 14px 0 #11152f,
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 24px 48px rgba(4, 9, 25, 0.55);
+}
+
+.battle-sequence-time {
+  border: 2px solid #f5d88a !important;
+  border-radius: 999px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 3px 0 rgba(9, 12, 30, 0.55);
+}
+
+.battle-sequence-letter {
+  border-color: #fff0c4 !important;
+  border-radius: 16px !important;
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.36), transparent 48%, rgba(0, 0, 0, 0.12)) !important;
+}
+
+@media (max-width: 500px) {
+  .battle-player-group {
+    left: 8px !important;
+    bottom: 24px !important;
+  }
+
+  .battle-sequence-panel {
+    padding: 14px !important;
+  }
+
+  .battle-sequence-letter {
+    width: clamp(58px, 18vw, 80px) !important;
+    height: clamp(58px, 18vw, 80px) !important;
+    font-size: clamp(2.2rem, 9vw, 3rem) !important;
+  }
+}
+
+@media (max-height: 520px) {
+  .battle-stage {
+    height: 200px !important;
+    flex-basis: 200px !important;
+  }
+
+  .battle-controls {
+    padding: 8px !important;
+  }
+
+  .battle-resource-strip {
+    margin-bottom: 8px !important;
+    padding: 4px 14px;
+  }
+
+  .battle-spell-menu {
+    margin-bottom: 8px !important;
+  }
+
+  .battle-spell-menu > .text-3xl {
+    margin-bottom: 6px !important;
+    font-size: 1.35rem !important;
+    line-height: 1 !important;
+  }
+
+  .battle-spell-button {
+    min-height: 92px;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .battle-spell-icon {
+    margin-bottom: 4px !important;
+    font-size: 2.25rem !important;
+  }
+
+  .battle-controls > .mt-4 {
+    margin-top: 8px !important;
+  }
+
+  .battle-heal-button {
+    padding: 6px 10px !important;
+    font-size: 9px !important;
+  }
+}
+
 /* Pixel icon containers */
 .pixel-icon {
   display: flex;

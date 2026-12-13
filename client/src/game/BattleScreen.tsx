@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useCharacter } from '@/lib/stores/useCharacter';
@@ -14,6 +14,8 @@ import SpellSequence from './SpellSequence';
 import VictoryCelebration from './VictoryCelebration';
 import { getLocationById } from './locations/LocationData';
 import { toast } from 'sonner';
+
+const BattleArenaScene = lazy(() => import('./battle-visuals/BattleArenaScene'));
 
 // Poções de vida que podem ser usadas durante a batalha (compradas na Vendinha)
 const HEALTH_POTIONS: Record<string, { power: number; name: string }> = {
@@ -161,6 +163,7 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
   const [enemyHealth, setEnemyHealth] = useState(enemy.health);
   const [playerHealth, setPlayerHealth] = useState(100);
   const [spellCast, setSpellCast] = useState(false);
+  const [spellEffectTrigger, setSpellEffectTrigger] = useState(0);
   const [battleLog, setBattleLog] = useState<string[]>([
     `Você encontrou ${enemy.name}!`,
     enemy.isBoss ? 'Este é um chefe poderoso! Derrote-o para abrir um portal mágico!' : 'Escolha um feitiço e siga a sequência para lançá-lo!'
@@ -371,6 +374,7 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
     
     // Cast spell
     setSpellCast(true);
+    setSpellEffectTrigger((trigger) => trigger + 1);
     spendMana(spell.manaCost);
     
     // Calculate damage based on spell power and difficulty
@@ -697,7 +701,7 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
       id="battle-screen" 
       className="fixed inset-0 flex flex-col items-center justify-center p-4"
       style={{
-        background: '#2e2e2e',
+        background: 'radial-gradient(ellipse at 50% 18%, #445e81 0%, #192743 58%, #101827 100%)',
         fontFamily: "'Press Start 2P', cursive",
         imageRendering: 'pixelated',
       }}
@@ -719,103 +723,41 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
         />
       )}
       <div 
-        className={`w-full max-w-3xl flex flex-col ${screenShake ? 'animate-damage-shake' : ''}`}
+        className={`battle-frame w-full max-w-3xl flex flex-col ${screenShake ? 'animate-damage-shake' : ''}`}
         style={{
-          background: 'white',
-          border: '6px solid #6b7280',
-          borderRadius: '8px',
-          boxShadow: '4px 4px 0px rgba(0,0,0,0.5)',
+          background: 'linear-gradient(160deg, #fff9e9 0%, #f4dfb7 100%)',
+          border: '6px solid #885b32',
+          borderRadius: '18px',
+          boxShadow: '0 18px 44px rgba(5, 12, 26, 0.46), inset 0 2px 0 rgba(255,255,255,0.8), 0 0 0 3px rgba(255,220,133,0.3)',
           maxHeight: 'calc(100vh - 32px)',
           overflowY: 'auto',
         }}
       >
-        {/* Battle area — retro Pokémon GBA scene */}
+        {/* Arena 3D ao fundo; sprites e controles permanecem como camadas acessíveis. */}
         <div
-          className="relative h-80 overflow-hidden"
+          className="battle-stage relative h-80 shrink-0 overflow-hidden"
           style={{
             background: enemy.isBoss
-              ? 'linear-gradient(180deg, #4a148c 0%, #7e3aa8 50%, #c97a8e 100%)'
-              : 'linear-gradient(180deg, #9bd6f5 0%, #c5e8b8 60%, #7ec850 100%)',
-            backgroundImage: enemy.isBoss
-              ? undefined
-              : 'url(/textures/grass.png)',
-            backgroundSize: enemy.isBoss ? 'auto' : '64px 64px',
-            backgroundRepeat: enemy.isBoss ? 'no-repeat' : 'repeat',
-            backgroundPosition: enemy.isBoss ? 'center' : 'bottom',
+              ? 'linear-gradient(180deg, #32214f 0%, #694281 52%, #d57a87 100%)'
+              : 'linear-gradient(180deg, #82c9ee 0%, #c2e6cc 58%, #65a762 100%)',
             imageRendering: 'pixelated',
           }}
         >
-          {/* Sky overlay above grass (only for normal battles) */}
-          {!enemy.isBoss && (
-            <div
-              className="absolute top-0 left-0 right-0 pointer-events-none"
-              style={{
-                height: '55%',
-                background: 'linear-gradient(180deg, #9bd6f5 0%, rgba(155,214,245,0) 100%)',
-              }}
-            />
-          )}
-
-          {/* Pokémon-style battle platforms (ellipses under both fighters) */}
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              right: '24px',
-              top: '38%',
-              width: '180px',
-              height: '32px',
-              background: enemy.isBoss
-                ? 'radial-gradient(ellipse at center, #2a0a3a 0%, transparent 70%)'
-                : 'radial-gradient(ellipse at center, #5a8c3a 0%, transparent 70%)',
-              borderRadius: '50%',
-            }}
-          />
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              left: '24px',
-              bottom: '16px',
-              width: '200px',
-              height: '36px',
-              background: 'radial-gradient(ellipse at center, #5a8c3a 0%, transparent 70%)',
-              borderRadius: '50%',
-            }}
-          />
-
-          {/* Boss arena: pulsing magic circles */}
-          {enemy.isBoss && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-96 h-96 border-4 border-purple-400 rounded-full opacity-30 animate-pulse" />
-              <div
-                className="absolute w-72 h-72 border-4 border-purple-300 rounded-full opacity-20 animate-spin"
-                style={{ animationDuration: '12s' }}
+          <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+            <Suspense fallback={null}>
+              <BattleArenaScene
+                isBoss={!!enemy.isBoss}
+                spellEffect={selectedSpell?.effect}
+                spellCast={spellCast}
+                effectTrigger={spellEffectTrigger}
               />
-              <div
-                className="absolute w-48 h-48 border-4 border-pink-300 rounded-full opacity-20 animate-spin"
-                style={{ animationDuration: '8s', animationDirection: 'reverse' }}
-              />
-            </div>
-          )}
-
-          {/* Sparkles */}
-          <div className="absolute inset-0 overflow-hidden opacity-30 pointer-events-none">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div
-                key={i}
-                className="absolute w-1 h-1 bg-white animate-pulse"
-                style={{
-                  left: `${(i * 137) % 100}%`,
-                  top: `${(i * 73) % 80}%`,
-                  animationDelay: `${(i * 0.3) % 3}s`,
-                }}
-              />
-            ))}
+            </Suspense>
           </div>
           {/* Enemy (top-right, raised on platform) */}
           <div
             className="absolute flex flex-col items-center"
             style={{
-              right: '36px',
+              right: '20px',
               top: '14%',
               zIndex: 20,
               // Avança em direção ao jogador (canto inferior esquerdo) conforme
@@ -826,15 +768,16 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
           >
             {/* Pokémon-style enemy HP plaque */}
             <div
+              className="battle-enemy-card"
               style={{
-                background: 'white',
+                background: 'linear-gradient(155deg, #fffdf3 0%, #f2dba8 100%)',
                 color: 'black',
-                border: '4px solid #6b7280',
-                borderRadius: '6px',
+                border: '4px solid #845b35',
+                borderRadius: '12px',
                 padding: '6px 10px',
                 fontFamily: "'Press Start 2P', cursive",
                 fontSize: '9px',
-                boxShadow: '3px 3px 0 rgba(0,0,0,0.5)',
+                boxShadow: '0 7px 0 #6d462a, inset 0 2px 0 rgba(255,255,255,0.9), 0 10px 20px rgba(20,15,25,0.28)',
                 marginBottom: '8px',
                 minWidth: '160px',
               }}
@@ -895,29 +838,33 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
 
           {/* Player (bottom-left, raised on platform) */}
           <div
-            className="absolute flex flex-col items-center"
+            className="battle-player-group absolute flex flex-col items-center"
             style={{ left: '36px', bottom: '32px', zIndex: 20 }}
           >
-            <AnimalWizard size="medium" showName={true} isCasting={isPlayerCasting} />
+            <div className="battle-player-sprite">
+              <AnimalWizard size="medium" showName={true} isCasting={isPlayerCasting} />
+            </div>
 
             {/* Vida e mana ficam juntas e sempre visíveis durante a batalha. */}
             <div className="mt-2 flex items-start gap-2">
               <div
+                className="battle-resource-card"
                 style={{
-                  background: 'white',
+                  background: 'linear-gradient(150deg, #fffdf5 0%, #f5e3b8 100%)',
                   color: 'black',
-                  border: '4px solid #6b7280',
-                  borderRadius: '6px',
+                  border: '4px solid #805633',
+                  borderRadius: '12px',
                   padding: '7px 8px',
                   fontFamily: "'Press Start 2P', cursive",
                   fontSize: '10px',
-                  boxShadow: '3px 3px 0 rgba(0,0,0,0.5)',
+                  boxShadow: '0 6px 0 #674327, inset 0 2px 0 rgba(255,255,255,0.9), 0 9px 18px rgba(15,20,25,0.26)',
                   width: 'clamp(100px, calc((100vw - 108px) / 2), 138px)',
                 }}
               >
                 <div style={{ marginBottom: '5px' }}>❤️ VIDA</div>
-                <div style={{ width: '100%', height: '11px', background: '#2a2a2a', border: '2px solid #6b7280' }}>
+                <div className="battle-resource-track" style={{ width: '100%', height: '11px', background: '#2a2a2a', border: '2px solid #6b7280' }}>
                   <div
+                    className="battle-health-fill"
                     style={{
                       width: `${playerHealth}%`,
                       height: '100%',
@@ -929,21 +876,23 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
                 <div style={{ textAlign: 'right', marginTop: '4px' }}>{playerHealth}/100</div>
               </div>
               <div
+                className="battle-resource-card"
                 style={{
-                  background: 'white',
+                  background: 'linear-gradient(150deg, #fffdf5 0%, #f5e3b8 100%)',
                   color: 'black',
-                  border: '4px solid #6b7280',
-                  borderRadius: '6px',
+                  border: '4px solid #805633',
+                  borderRadius: '12px',
                   padding: '7px 8px',
                   fontFamily: "'Press Start 2P', cursive",
                   fontSize: '10px',
-                  boxShadow: '3px 3px 0 rgba(0,0,0,0.5)',
+                  boxShadow: '0 6px 0 #674327, inset 0 2px 0 rgba(255,255,255,0.9), 0 9px 18px rgba(15,20,25,0.26)',
                   width: 'clamp(100px, calc((100vw - 108px) / 2), 138px)',
                 }}
               >
                 <div style={{ marginBottom: '5px' }}>💧 MANA</div>
-                <div style={{ width: '100%', height: '11px', background: '#2a2a2a', border: '2px solid #6b7280' }}>
+                <div className="battle-resource-track" style={{ width: '100%', height: '11px', background: '#2a2a2a', border: '2px solid #6b7280' }}>
                   <div
+                    className="battle-mana-fill"
                     style={{
                       width: `${maxMana > 0 ? Math.min(100, (mana / maxMana) * 100) : 0}%`,
                       height: '100%',
@@ -1018,13 +967,14 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
           
           {/* Spell sequence overlay - mostrado quando o jogador está tentando lançar um feitiço */}
           {showSpellSequence && selectedSpell && (
-            <div className="absolute inset-0 bg-black/50 flex items-center justify-center" style={{ zIndex: 1000 }}>
+            <div className="battle-spell-sequence-overlay absolute inset-0 flex items-center justify-center" style={{ zIndex: 1000 }}>
               <SpellSequence 
                 difficulty={selectedSpell.difficulty}
                 locationDifficulty={enemy.difficulty}
                 onComplete={handleSpellSequenceComplete}
                 onKeyInput={handlePlayerKeyInput}
                 countAcceptedCharactersForMastery
+                battleVisuals
               />
             </div>
           )}
@@ -1044,9 +994,9 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
         </div>
         
         {/* Controls area */}
-        <div className="bg-white p-4" style={{ borderTop: '4px solid #6b7280', fontFamily: "'Press Start 2P', cursive" }}>
+        <div className="battle-controls p-4" style={{ borderTop: '4px solid #8a603b', fontFamily: "'Press Start 2P', cursive" }}>
           {/* HUD - Icon only */}
-          <div className="flex justify-center gap-8 mb-4">
+          <div className="battle-resource-strip flex justify-center gap-8 mb-4">
             <div className="flex items-center gap-2 text-2xl">
               <span>❤️</span>
               <span className="pixel-number text-xl">{playerHealth}</span>
@@ -1062,7 +1012,7 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
           
           {/* Spell menu - Visual-first for pre-literate children */}
           {playerTurn && showSpellMenu && (
-            <div className="mb-4">
+              <div className="battle-spell-menu mb-4">
               <div className="text-3xl text-center mb-4">
                 👆
               </div>
@@ -1079,15 +1029,24 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
                       onClick={() => handleSelectSpell(spell)}
                       disabled={!canCast}
                       tabIndex={-1}
+                      className="battle-spell-button"
                       style={{
-                        background: canCast ? 'white' : '#d0d0d0',
-                        border: isSelected ? '4px solid #ffd700' : `4px solid ${elementBorder[spell.id] ?? '#6b7280'}`,
-                        borderRadius: '8px',
+                        background: canCast
+                          ? spell.id === 'light'
+                            ? 'linear-gradient(145deg, #fff7bf 0%, #f3bd45 100%)'
+                            : spell.id === 'fire'
+                              ? 'linear-gradient(145deg, #ffd0a1 0%, #ee7151 100%)'
+                              : spell.id === 'ice'
+                                ? 'linear-gradient(145deg, #d2f8ff 0%, #62b9e7 100%)'
+                                : 'linear-gradient(145deg, #ead8ff 0%, #a675d5 100%)'
+                          : 'linear-gradient(145deg, #d1c8b8 0%, #a69b8e 100%)',
+                        border: isSelected ? '4px solid #fff0a6' : `3px solid ${elementBorder[spell.id] ?? '#6b7280'}`,
+                        borderRadius: '16px',
                         padding: '12px 8px',
                         cursor: canCast ? 'pointer' : 'not-allowed',
                         boxShadow: isSelected 
-                          ? '0 0 16px #ffd700, 3px 3px 0 rgba(0,0,0,0.4)' 
-                          : '3px 3px 0 rgba(0,0,0,0.4)',
+                          ? '0 0 20px rgba(255,224,102,0.78), 0 7px 0 #9b6f35, inset 0 3px 0 rgba(255,255,255,0.72)'
+                          : `0 6px 0 ${elementBorder[spell.id] ?? '#6b7280'}, inset 0 3px 0 rgba(255,255,255,0.58), 0 10px 14px rgba(65,43,21,0.15)`,
                         opacity: canCast ? 1 : 0.6,
                         transform: isSelected ? 'scale(1.05)' : 'scale(1)',
                         transition: 'all 0.15s',
@@ -1099,7 +1058,7 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
                         justifyContent: 'center',
                       }}
                     >
-                      <div className="text-5xl mb-2" style={{ filter: 'drop-shadow(2px 2px 0 rgba(0,0,0,0.3))' }}>
+                      <div className="battle-spell-icon text-5xl mb-2" style={{ filter: 'drop-shadow(2px 2px 0 rgba(0,0,0,0.3))' }}>
                         {spellIcons[spell.id]}
                       </div>
                       <div style={{ fontSize: '10px', textAlign: 'center', marginBottom: '6px' }}>
@@ -1125,16 +1084,17 @@ const BattleScreen: React.FC<BattleScreenProps> = ({ enemy, onBattleEnd }) => {
               <button
                 onClick={drinkHealthPotion}
                 tabIndex={-1}
+                className="battle-heal-button"
                 style={{
-                  background: '#d4edda',
-                  border: '4px solid #28a745',
-                  borderRadius: '8px',
+                  background: 'linear-gradient(145deg, #e6ffe8 0%, #80d891 100%)',
+                  border: '3px solid #26834a',
+                  borderRadius: '14px',
                   padding: '10px 16px',
                   cursor: 'pointer',
                   fontFamily: "'Press Start 2P', cursive",
                   fontSize: '11px',
                   color: '#155724',
-                  boxShadow: '3px 3px 0 rgba(0,0,0,0.3)',
+                  boxShadow: '0 6px 0 #236b3c, inset 0 3px 0 rgba(255,255,255,0.72), 0 10px 16px rgba(27,65,38,0.18)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
