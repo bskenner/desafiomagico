@@ -188,7 +188,7 @@ function App() {
               aria-label={isMuted ? "Ativar som" : "Desativar som"}
               aria-pressed={isMuted}
               title="Tecla M liga e desliga o som"
-              className="fixed z-40 flex h-11 w-11 items-center justify-center rounded-lg border-4 border-gray-700 bg-white text-2xl shadow-[3px_3px_0_rgba(0,0,0,0.5)]"
+              className="global-sound-toggle fixed z-[60] flex h-11 w-11 items-center justify-center rounded-lg border-4 border-gray-700 bg-white text-2xl shadow-[3px_3px_0_rgba(0,0,0,0.5)]"
               style={{
                 top: "max(12px, env(safe-area-inset-top))",
                 right: "12px",
@@ -197,7 +197,7 @@ function App() {
               <span aria-hidden="true">{isMuted ? "🔇" : "🔊"}</span>
             </button>
           )}
-          <Toaster position="bottom-center" />
+          <Toaster position="bottom-center" visibleToasts={1} />
           <AchievementUnlock achievement={lastAchievement} />
         </div>
       </KeyboardControls>

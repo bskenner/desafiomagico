@@ -103,6 +103,7 @@ const PracticeMode: React.FC<PracticeModeProps> = ({ onClose }) => {
       >
         {/* Header */}
         <div
+          className="practice-mode-header"
           style={{
             background: 'linear-gradient(180deg, #b794f6 0%, #805ad5 100%)',
             color: 'white',

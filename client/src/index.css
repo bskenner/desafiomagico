@@ -775,23 +775,23 @@ canvas {
 }
 
 .toaster[data-sonner-toaster][data-y-position="bottom"] {
-  bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 .toaster [data-sonner-toast] {
-  font-size: 16px;
-  line-height: 1.4;
-  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.25;
+  padding: 6px 12px;
 }
 
 .toaster [data-description] {
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.3;
 }
 
 @media (max-width: 640px) {
   .toaster[data-sonner-toaster][data-y-position="bottom"] {
-    bottom: calc(7rem + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
@@ -799,6 +799,32 @@ canvas {
   body {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* Keep the global sound toggle clear of modal header controls on narrow screens. */
+@media (max-width: 960px) {
+  .practice-mode-header,
+  .potion-lab-header {
+    flex-wrap: wrap;
+    padding-right: 64px !important;
+  }
+
+  .practice-mode-header > h2,
+  .potion-lab-header > h2,
+  .marketplace-header-row > h2 {
+    flex: 1 0 100%;
+  }
+
+  .practice-mode-header > div,
+  .potion-lab-header > button,
+  .marketplace-header-row > div {
+    margin-left: auto;
+  }
+
+  .marketplace-header-row {
+    flex-wrap: wrap;
+    padding-right: 64px;
   }
 }
 

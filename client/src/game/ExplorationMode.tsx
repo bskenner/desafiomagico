@@ -360,7 +360,7 @@ const ExplorationMode: React.FC = () => {
           }}
         >
           {/* Visual header bar with shop button as big icon */}
-          <div className="flex flex-wrap justify-end items-center gap-2 mb-4 max-w-5xl mx-auto pr-12">
+          <div className="flex flex-wrap justify-end items-center gap-2 mb-4 max-w-5xl mx-auto pr-20">
             <button
               onClick={handleTogglePractice}
               aria-label="Treinar Letras"
@@ -511,7 +511,7 @@ const ExplorationMode: React.FC = () => {
           />
           
           {/* Heads-up display — retro pixel style */}
-          <div className="absolute left-2 right-14 z-30 flex flex-wrap justify-between items-center gap-2" style={{ fontFamily: "'Press Start 2P', cursive", top: 'max(8px, env(safe-area-inset-top))' }}>
+          <div className="absolute left-2 right-20 z-30 flex flex-wrap justify-between items-center gap-2" style={{ fontFamily: "'Press Start 2P', cursive", top: 'max(8px, env(safe-area-inset-top))' }}>
             <button
               onClick={handleReturnToLocations}
               aria-label="Voltar"
